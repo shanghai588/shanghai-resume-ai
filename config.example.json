@@ -1,0 +1,7 @@
+{
+  "provider": "ark",
+  "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+  "model": "ep-2026xxxxxx-xxxxx",
+  "api_key": "sk-填你自己的Key",
+  "enabled": true
+}

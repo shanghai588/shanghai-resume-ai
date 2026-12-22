@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+config.json
+*.log
+.DS_Store
+Thumbs.db
+preview_*.png
+.pytest_cache/
+.idea/
+
+# 部署时不需要的本地文件
+.trae-html-share-packages/
+.workbuddy/
+.wbapp_*
+.free_cooldown.json
+*.png
+!docs/*.png
+samples/

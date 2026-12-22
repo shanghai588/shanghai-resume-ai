@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上海大学生 AI 简历智能分析 · 校招简历诊断</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff6a00'/%3E%3Ctext x='16' y='23' font-size='19' text-anchor='middle' fill='white'%3E%E6%B2%AA%3C/text%3E%3C/svg%3E">
+<script>(function(){try{var t=localStorage.getItem("resume_theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<link rel="stylesheet" href="/static/vendor/leaflet.css">
+<link rel="stylesheet" href="/static/css/style.css?v=2.5.0">
+</head>
+<body data-view="home">
+
+<!-- ===== 顶栏 ===== -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="#/home" data-go="home">
+      <span class="logo-mark">沪</span>
+      <span class="logo-text">简历智能诊断<em>上海大学生 AI 求职助手</em></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#/home" data-nav="top" data-view="home" class="active">首页</a>
+      <a href="#/diagnose" data-nav="formPanel" data-view="diagnose">简历诊断</a>
+      <a href="#/report" data-nav="reportPanel" data-view="report">诊断报告</a>
+      <a href="#/jobs" data-nav="jobsSection" data-view="jobs">上海岗位</a>
+      <a href="#/map" data-nav="mapSection" data-view="map">岗位地图</a>
+      <a href="#/market" data-nav="marketSection" data-view="market">上海行情</a>
+    </nav>
+    <div class="header-right">
+      <span class="city">上海</span>
+      <span class="tag-new">NEW</span>
+      <button class="icon-btn" id="btnTheme" type="button" aria-label="切换深色/浅色" title="切换深色/浅色">
+        <svg class="ico ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.4 8.4 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7Z"/></svg>
+        <svg class="ico ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+      </button>
+      <button class="model-btn" id="btnModel" type="button"><i class="status-dot"></i><svg class="ico-set" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M16 7h4M4 17h4M12 17h8M14 4v6M8 14v6"/></svg><span class="mb-text">模型设置</span></button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 首屏 ===== -->
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="hero-kicker">AI RESUME DIAGNOSIS · 上海大学生求职助手</p>
+      <h2>让每份简历<br><b>扛得住 8 秒扫描</b></h2>
+      <p class="hero-sub">对标上海校招 HR 筛选逻辑：六维评分、硬伤定位、STAR 重写、面试预测，一份报告讲清你差在哪。</p>
+      <div class="hero-stats">
+        <div><b>12.47<em>%</em></b><span>上海岗位占全国</span></div>
+        <div><b>12,317<em>元</em></b><span>应届平均月薪</span></div>
+        <div><b>69.7<em>%</em></b><span>本科岗占比</span></div>
+      </div>
+    </div>
+
+    <div class="quick-card">
+      <div class="quick-tabs"><span class="on">我要诊断</span><span>上海行情</span></div>
+      <div class="quick-body">
+        <label class="quick-label" for="quickRole">目标岗位</label>
+        <div class="quick-input">
+          <input id="quickRole" placeholder="如：数据分析 / 后端开发" list="roleList">
+          <datalist id="roleList"></datalist>
+          <button id="quickGo" type="button">立即诊断</button>
+        </div>
+        <p class="quick-hint">已有简历？进入「简历诊断」粘贴，30 秒出完整报告。</p>
+        <div class="quick-tags">
+          <span>热门：</span>
+          <button type="button" data-role="数据分析">数据分析</button>
+          <button type="button" data-role="后端开发">后端开发</button>
+          <button type="button" data-role="运营">运营</button>
+          <button type="button" data-role="硬件/芯片">硬件/芯片</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 首页快捷入口 ===== -->
+<section class="home-extras" id="homeExtras">
+  <div class="home-inner">
+    <div class="entry-grid">
+      <button class="entry-card" type="button" data-go="diagnose">
+        <span class="ec-pic"><img src="/static/img/entry_diagnose.jpg" alt="简历诊断"></span>
+        <h3>简历诊断</h3>
+        <p>六维评分、硬伤定位、STAR 重写，30 秒出一份能直接改的报告。</p>
+        <span class="ec-go">开始体检 →</span>
+      </button>
+      <button class="entry-card" type="button" data-go="jobs">
+        <span class="ec-pic"><img src="/static/img/entry_jobs.jpg" alt="上海岗位库"></span>
+        <h3>上海岗位库</h3>
+        <p>45 个上海校招样本，大专 33 / 本科 12，按方向、学历、薪资筛。</p>
+        <span class="ec-go">去筛岗位 →</span>
+      </button>
+      <button class="entry-card" type="button" data-go="map">
+        <span class="ec-pic"><img src="/static/img/entry_map.jpg" alt="岗位地图"></span>
+        <h3>岗位地图</h3>
+        <p>16 区分布 + 街道视图，点区域直接看该区在招的岗位。</p>
+        <span class="ec-go">看分布 →</span>
+      </button>
+      <button class="entry-card" type="button" data-go="market">
+        <span class="ec-pic"><img src="/static/img/entry_market.jpg" alt="上海行情"></span>
+        <h3>上海行情</h3>
+        <p>12.47% 岗位占比、12,317 元月薪，8 个方向的薪资与门槛。</p>
+        <span class="ec-go">看行情 →</span>
+      </button>
+    </div>
+
+    <div class="home-hot">
+      <span class="hh-label">热门检索</span>
+      <button type="button" class="hh-chip" data-go="jobs" data-search="网络">网络运维</button>
+      <button type="button" class="hh-chip" data-go="jobs" data-search="数据分析">数据分析</button>
+      <button type="button" class="hh-chip" data-go="jobs" data-search="电商">电商运营</button>
+      <button type="button" class="hh-chip" data-go="jobs" data-search="半导体">半导体设备</button>
+      <button type="button" class="hh-chip" data-go="jobs" data-search="运维">IDC 运维</button>
+      <span class="hh-note">点一下直接带着关键词进岗位库</span>
+    </div>
+
+    <div class="home-flow">
+      <div class="hf-step"><i>01</i><b>填背景与 JD</b><span>学校、专业、目标岗位，粘贴 JD 更准</span></div>
+      <div class="hf-line"></div>
+      <div class="hf-step"><i>02</i><b>六维评分定位硬伤</b><span>量化度、STAR、关键词逐条比对</span></div>
+      <div class="hf-line"></div>
+      <div class="hf-step"><i>03</i><b>按 STAR 重写投递</b><span>报告可直接导出 Markdown</span></div>
+      <button class="hf-go" type="button" data-go="diagnose">开始 →</button>
+    </div>
+
+    <div class="home-cta">
+      <div class="hc-txt">
+        <b>没准备简历？先跑一份示例报告</b>
+        <span>用内置示例（上海大学 · 数据分析）走完整流程，30 秒看清报告长什么样、差在哪。</span>
+      </div>
+      <button class="hc-btn" id="btnDemoRun" type="button">载入示例 · 立即诊断 →</button>
+    </div>
+  </div>
+</section>
+
+<main class="layout">
+
+  <!-- ===== 左：输入区 ===== -->
+  <section class="panel form-panel" id="formPanel">
+    <div class="panel-head">
+      <div>
+        <h2>简历体检表</h2>
+        <p>填得越全，诊断越准</p>
+      </div>
+      <button class="link-btn" id="btnDemo" type="button">载入示例</button>
+    </div>
+
+    <form id="form" autocomplete="off">
+      <div class="grid-2">
+        <label class="field">
+          <span>学校</span>
+          <input id="school" placeholder="如：上海大学">
+        </label>
+        <label class="field">
+          <span>专业</span>
+          <input id="major" placeholder="如：计算机科学与技术">
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>学历</span>
+          <select id="degree">
+            <option>本科</option><option>硕士</option><option>博士</option><option>专科</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>目标行业</span>
+          <select id="industry"></select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>目标岗位</span>
+        <input id="role" list="roleList" placeholder="如：数据分析 / 后端开发 / 运营">
+      </label>
+
+      <label class="field">
+        <span>目标岗位 JD <em>选填</em></span>
+        <textarea id="jd" rows="4" placeholder="把 JD 里的任职要求粘进来，系统会逐条比对关键词。"></textarea>
+      </label>
+
+      <div class="field">
+        <span>简历内容 <em>必填</em><i class="field-tip">可上传文件，自动转成文字</i></span>
+        <div class="upload-box" id="uploadBox">
+          <input type="file" id="resumeFile" accept=".pdf,.docx,.txt,.md" hidden>
+          <div class="up-empty" id="upEmpty">
+            <span class="up-ico">⇪</span>
+            <p>把简历拖到这里，或 <button type="button" class="link-btn" id="btnPick">选择文件</button></p>
+            <small>PDF / DOCX / TXT / MD · 10MB 以内 · 本地解析，不上传</small>
+          </div>
+          <div class="up-row hidden" id="upRow">
+            <span class="up-file-ico" id="upType">PDF</span>
+            <div class="up-meta"><b id="upName"></b><span id="upInfo"></span></div>
+            <button type="button" class="up-clear" id="upClear">移除</button>
+          </div>
+          <div class="up-msg hidden" id="upMsg"></div>
+        </div>
+        <textarea id="resume" rows="13" placeholder="教育背景、实习/项目经历、技能证书……&#10;也可以直接上传 PDF / DOCX 自动填写。"></textarea>
+      </div>
+
+      <div class="mode-row">
+        <label class="switch" id="llmSwitch" title="未配置时点击可打开模型设置">
+          <input type="checkbox" id="llmMode">
+          <span class="slider"></span>
+          <span class="switch-label">大模型深度点评<em id="llmHint"></em></span>
+        </label>
+      </div>
+      <button class="btn-primary" id="btnAnalyze" type="submit">开始诊断 · 生成报告</button>
+      <p class="form-tip">本地引擎无需联网与 API Key；简历仅在本机内存处理，不上传。</p>
+    </form>
+  </section>
+
+  <!-- ===== 右：报告区 ===== -->
+  <section class="panel report-panel" id="reportPanel">
+
+    <div class="empty" id="emptyState">
+      <div class="empty-illus">
+        <svg viewBox="0 0 280 150" fill="none">
+          <rect x="18" y="26" width="104" height="108" rx="6" fill="#fff" stroke="#e6e8ee"/>
+          <rect x="30" y="42" width="52" height="7" rx="3.5" fill="#ffd9bf"/>
+          <rect x="30" y="58" width="80" height="5" rx="2.5" fill="#eef0f4"/>
+          <rect x="30" y="70" width="70" height="5" rx="2.5" fill="#eef0f4"/>
+          <rect x="30" y="82" width="76" height="5" rx="2.5" fill="#eef0f4"/>
+          <rect x="30" y="94" width="44" height="5" rx="2.5" fill="#eef0f4"/>
+          <rect x="30" y="110" width="34" height="12" rx="6" fill="#fff2e8"/>
+          <rect x="150" y="12" width="112" height="126" rx="8" fill="#fff" stroke="#e6e8ee"/>
+          <circle cx="206" cy="56" r="24" fill="none" stroke="#ffe1cd" stroke-width="8"/>
+          <path d="M206 32a24 24 0 0 1 21 35" stroke="#ff6a00" stroke-width="8" stroke-linecap="round"/>
+          <text x="206" y="63" font-size="16" font-weight="700" fill="#222" text-anchor="middle">82</text>
+          <rect x="164" y="94" width="84" height="6" rx="3" fill="#eef0f4"/>
+          <rect x="164" y="108" width="62" height="6" rx="3" fill="#eef0f4"/>
+          <rect x="164" y="122" width="44" height="6" rx="3" fill="#ffd9bf"/>
+        </svg>
+      </div>
+      <h3>先给简历做一次全面体检</h3>
+      <p>填写左侧信息后，系统按上海校招标准输出：匹配度评分、硬伤诊断、STAR 经历重写、3 道高频面试题。</p>
+      <div class="empty-cards">
+        <div class="mini-card">
+          <h4>匹配度评分</h4>
+          <p>0–100 六维加权，给出上海同届分位</p>
+          <div class="mini-tags"><i>关键词</i><i>量化</i><i>STAR</i></div>
+        </div>
+        <div class="mini-card">
+          <h4>硬伤诊断</h4>
+          <p>3 个加分项 + 3 个致命短板，附原文证据</p>
+          <div class="mini-tags"><i>ATS</i><i>学生气</i><i>缺口</i></div>
+        </div>
+        <div class="mini-card">
+          <h4>面试预测</h4>
+          <p>3 道高频题，给考察点与回答框架</p>
+          <div class="mini-tags"><i>STAR</i><i>上海偏好</i></div>
+        </div>
+      </div>
+      <div class="empty-actions">
+        <button class="btn-primary" type="button" data-go="diagnose">去填写简历 · 开始诊断</button>
+        <button class="ghost-btn" type="button" data-go="jobs">先看上海岗位</button>
+      </div>
+    </div>
+
+    <div class="loading hidden" id="loading">
+      <div class="spinner"></div>
+      <p id="loadingText">正在解析简历结构…</p>
+      <div class="loading-bar"><i></i></div>
+    </div>
+
+    <div id="report" class="hidden"></div>
+  </section>
+</main>
+
+<!-- ===== 上海岗位（大专 / 本科）===== -->
+<section class="wide-section" id="jobsSection">
+  <div class="wide-inner">
+    <div class="sec-head">
+      <div>
+        <p class="sec-kicker">LIE PIN · 上海 · 大专 / 本科</p>
+        <h2>上海大专 / 本科岗位</h2>
+        <p class="sec-sub">按猎聘上海同类岗位整理，大专与本科需求都在；看到合适的可一键把 JD 带进简历诊断。</p>
+        <div class="data-row">
+          <span class="data-chip" id="jobSource">内置样本 · 45 条（大专 33 / 本科 12）</span>
+        </div>
+      </div>
+      <div class="sec-side">共 <b id="jobTotal">0</b> 个岗位 · 已收藏 <b id="favTotal">0</b></div>
+    </div>
+
+    <div class="net-zone" id="netZone"></div>
+
+    <div class="job-toolbar">
+      <input id="jobSearch" placeholder="搜岗位 / 公司 / 技能，如 运维、SQL、电商">
+      <select id="jobIndustry"><option value="">全部方向</option></select>
+      <select id="jobEdu">
+        <option value="">全部学历</option>
+        <option value="大专">大专可投</option>
+        <option value="本科">本科可投</option>
+      </select>
+      <select id="jobSalary">
+        <option value="">不限薪资</option>
+        <option value="0-8">8k 以下</option>
+        <option value="8-12">8k–12k</option>
+        <option value="12-99">12k 以上</option>
+      </select>
+      <select id="jobSort">
+        <option value="default">默认排序</option>
+        <option value="salary">薪资从高到低</option>
+        <option value="fresh">应届 / 经验不限优先</option>
+      </select>
+      <button id="btnFavOnly" class="filter-btn" type="button">☆ 只看收藏</button>
+    </div>
+
+    <div class="job-grid" id="jobGrid"></div>
+    <p class="jobs-note" id="jobsNote"></p>
+  </div>
+</section>
+
+<!-- ===== 岗位地图 ===== -->
+<section class="wide-section map-section" id="mapSection">
+  <div class="wide-inner">
+    <div class="sec-head">
+      <div>
+        <p class="sec-kicker">SHANGHAI MAP · 岗位分布</p>
+        <h2>上海岗位地图</h2>
+        <p class="sec-sub">把 <b id="mapJobsCount">45</b> 个岗位按办公地点落到上海地图上：<b>区县视图</b>看分布结构，<b>街道视图</b>看路网、街道名与通勤落点；点气泡看职位详情，点区域看该区全部岗位。</p>
+      </div>
+      <div class="sec-side">来源 <a href="https://www.liepin.com/city-sh/" target="_blank" rel="noopener">猎聘·上海</a></div>
+    </div>
+
+    <div class="map-banner">
+      <div class="mb-cap">
+        <h3>上海 · 大专 / 本科岗位分布</h3>
+        <p>岗位多集中在浦东、宝山、徐汇三区；郊区岗薪资更高，通勤与驻场是主要代价。</p>
+        <div class="mb-stats" id="mapBannerStats"></div>
+      </div>
+      <div class="mb-pic"><img src="/static/img/sh_skyline.jpg" alt="上海城市天际线插画"></div>
+    </div>
+
+    <div class="map-wrap">
+      <div class="map-panel">
+        <div class="map-legend" id="mapLegend"></div>
+        <div class="map-modes" id="mapModes" role="tablist" aria-label="地图视图切换">
+          <button type="button" class="mm-btn active" data-mode="district" role="tab" aria-selected="true">
+            区县视图<em>看分布结构</em>
+          </button>
+          <button type="button" class="mm-btn" data-mode="street" role="tab" aria-selected="false">
+            街道视图<em>看路网 / 街道名</em>
+          </button>
+        </div>
+        <div class="map-canvas" id="jobMap"></div>
+        <div class="map-canvas street-canvas hidden" id="streetMap" aria-label="上海街道级岗位地图"></div>
+        <p class="map-tip" id="mapTip">滚轮缩放 / 拖动平移 · 点气泡看职位 · <b>点区域看该区全部岗位</b></p>
+      </div>
+      <aside class="map-side">
+        <div class="map-detail hidden" id="mapDetail"></div>
+        <div class="map-dist hidden" id="mapDist"></div>
+        <div class="map-rank" id="mapRank"></div>
+      </aside>
+    </div>
+
+    <p class="map-note">地图坐标为办公地点近似位置（区级边界来自公开行政区划数据），不代表精确门牌；岗位信息整理自猎聘上海公开职位页，投递前请以原页面为准。</p>
+  </div>
+</section>
+
+<!-- ===== 上海行情 ===== -->
+<section class="wide-section market-section" id="marketSection">
+  <div class="wide-inner">
+    <div class="sec-head">
+      <div>
+        <p class="sec-kicker">MARKET · 2026 届 · 上海</p>
+        <h2>上海行情</h2>
+        <p class="sec-sub">先看总量和薪资，再决定往哪个方向投——专科能投的岗，多半集中在运维、支持和运营执行。</p>
+      </div>
+      <div class="sec-side">口径：猎聘 2026 届供需洞察</div>
+    </div>
+
+    <div class="market-kpis">
+      <div><b>12.47<em>%</em></b><span>上海应届岗位占全国</span></div>
+      <div><b>12,317<em>元</em></b><span>应届平均招聘月薪</span></div>
+      <div><b>69.7<em>%</em></b><span>本科岗位占比</span></div>
+      <div><b>7–13<em>k</em></b><span>电商/运营校招区间</span></div>
+    </div>
+
+    <div class="market-grid">
+      <article class="market-card">
+        <img class="mc-img" src="/static/img/ind_semiconductor.jpg" alt="" loading="lazy">
+        <div class="mc-head"><h4>半导体 / 集成电路</h4><span class="mc-tag hot">薪资领跑</span></div>
+        <p class="mc-salary">9k–18k</p>
+        <p class="mc-desc">设计岗偏爱硕士，但设备、测试、厂务运维大量要大专；能接受倒班与无尘室是硬门槛。</p>
+        <div class="mc-tags"><i>设备维护</i><i>测试</i><i>厂务</i></div>
+      </article>
+      <article class="market-card">
+        <img class="mc-img" src="/static/img/ind_software.jpg" alt="" loading="lazy">
+        <div class="mc-head"><h4>互联网 / 软件开发</h4><span class="mc-tag">竞争极高</span></div>
+        <p class="mc-salary">10k–22k</p>
+        <p class="mc-desc">开发岗学历卡得最紧，专科更现实的入口是运维、测试、实施与技术支持。</p>
+        <div class="mc-tags"><i>运维</i><i>测试</i><i>实施</i></div>
+      </article>
+      <article class="market-card">
+        <img class="mc-img" src="/static/img/ind_ecommerce.jpg" alt="" loading="lazy">
+        <div class="mc-head"><h4>电商 / 运营</h4><span class="mc-tag">看结果</span></div>
+        <p class="mc-salary">7k–13k</p>
+        <p class="mc-desc">学历门槛最低，但只认 GMV、ROI、转化率；没有数字的运营简历基本过不了初筛。</p>
+        <div class="mc-tags"><i>店铺运营</i><i>投放</i><i>跨境</i></div>
+      </article>
+      <article class="market-card">
+        <img class="mc-img" src="/static/img/ind_newenergy.jpg" alt="" loading="lazy">
+        <div class="mc-head"><h4>新能源 / 智能制造</h4><span class="mc-tag">扩招</span></div>
+        <p class="mc-salary">8k–15k</p>
+        <p class="mc-desc">临港、嘉定整车与零部件链条扩招，工艺、设备、光伏运维对专科友好，但多在郊区。</p>
+        <div class="mc-tags"><i>工艺</i><i>设备</i><i>光伏运维</i></div>
+      </article>
+      <article class="market-card">
+        <img class="mc-img" src="/static/img/ind_network.jpg" alt="上海网络工程岗位示意插画" loading="lazy">
+        <div class="mc-head"><h4>网络工程 / 运维</h4><span class="mc-tag hot">大专友好</span></div>
+        <p class="mc-salary">8k–25k</p>
+        <p class="mc-desc">网络运维、数通实施、无线优化大量要大专；云网络与安全岗开始卡本科，证书比学历更好用。</p>
+        <div class="mc-tags"><i>网络运维</i><i>数通</i><i>安全</i></div>
+      </article>
+      <article class="market-card">
+        <img class="mc-img" src="/static/img/ind_datacenter.jpg" alt="数据中心机房插画" loading="lazy">
+        <div class="mc-head"><h4>数据中心 / IDC</h4><span class="mc-tag">郊区高薪</span></div>
+        <p class="mc-salary">8k–20k</p>
+        <p class="mc-desc">青浦、金山、宝山的机房常年缺值守与基础设施运维，能接受夜班和轮值，起薪比市区同类高。</p>
+        <div class="mc-tags"><i>IDC 运维</i><i>暖通</i><i>服务器</i></div>
+      </article>
+      <article class="market-card">
+        <img class="mc-img" src="/static/img/ind_power.jpg" alt="电力能源设施插画" loading="lazy">
+        <div class="mc-head"><h4>电力 / 能源</h4><span class="mc-tag">持证优先</span></div>
+        <p class="mc-salary">9k–20k</p>
+        <p class="mc-desc">配电运维、光伏与储能现场岗看电工证和能不能上手；郊区驻场多，补贴也更实在。</p>
+        <div class="mc-tags"><i>配电</i><i>光伏</i><i>储能</i></div>
+      </article>
+      <article class="market-card">
+        <img class="mc-img" src="/static/img/ind_fintech.jpg" alt="金融科技数据看板插画" loading="lazy">
+        <div class="mc-head"><h4>金融科技</h4><span class="mc-tag">卡本科</span></div>
+        <p class="mc-salary">13k–24k</p>
+        <p class="mc-desc">券商数据运营、消金风控建模基本要本科，SQL 与 Python 是硬门槛，薪资在上海校招里靠前。</p>
+        <div class="mc-tags"><i>数据运营</i><i>风控</i><i>SQL</i></div>
+      </article>
+    </div>
+
+    <div class="pace-grid">
+      <article class="pace-card"><b>9–10 月</b><h4>秋招提前批</h4><p>专科岗少，但设备、厂务、IT 支持会先放名额，投递量最低，值得先投。</p></article>
+      <article class="pace-card"><b>11–12 月</b><h4>实习转正</h4><p>运维、电商运营大量招实习生，留用概率明显高于春招硬投。</p></article>
+      <article class="pace-card"><b>次年 3–4 月</b><h4>春招补录</h4><p>补空缺、节奏快，普遍要求能立刻到岗，简历要突出可实习时间。</p></article>
+    </div>
+
+    <p class="market-note">数据口径：猎聘《2026 届高校毕业生供需洞察》上海地区公开数据；薪资为校招月薪区间，实际以岗位 JD 为准。分位与匹配度为本工具估算，仅供定位参考。</p>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <span>上海大学生 AI 简历智能分析求职助手</span>
+    <span>本地运行 · FastAPI + 原生前端</span>
+    <span>诊断结论仅供参考，量化数据须本人核实</span>
+  </div>
+</footer>
+
+<!-- ===== 大模型设置 ===== -->
+<div class="modal hidden" id="llmModal">
+  <div class="modal-mask" data-close></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h3>接入大模型</h3>
+        <p>支持任意 OpenAI 兼容接口，配置只保存在本机 config.json，不会上传。</p>
+      </div>
+      <button class="modal-close" id="modalClose" type="button">×</button>
+    </div>
+
+    <div class="provider-grid" id="providerGrid"></div>
+
+    <p class="modal-note">
+      <b>免费两条路，都不用 Key：</b>① 本机装了 Ollama 会自动选中「本地免密钥模型」，离线可用、不限次数（首次执行
+      <code>ollama pull qwen2.5:1.5b</code>）；② 没装 Ollama 时用云端「免密钥免费模型」，匿名额度每 45 秒 1 次，
+      生成报告会自动排队并显示倒计时。想要更稳更快，可换「智谱 GLM（可免费）」：模型填 <code>glm-4-flash</code>，
+      到 <a href="https://open.bigmodel.cn/usercenter/apikeys" target="_blank" rel="noopener">open.bigmodel.cn</a>
+      领免费额度。
+    </p>
+
+    <label class="field"><span>Base URL</span><input id="llmBase" placeholder="https://ark.cn-beijing.volces.com/api/v3"></label>
+    <label class="field"><span>模型名称</span><input id="llmModel" placeholder="doubao-seed-1-6-250615"></label>
+    <label class="field"><span>API Key <em id="keyState"></em></span><input id="llmKey" type="password" placeholder="sk-... （留空表示不修改）"></label>
+    <p class="modal-hint" id="providerHint"></p>
+
+    <div class="test-row">
+      <button class="ghost-btn" id="btnTest" type="button">测试连接</button>
+      <span class="test-result" id="testResult"></span>
+    </div>
+
+    <div class="modal-actions">
+      <button class="ghost-btn" data-close type="button">取消</button>
+      <button class="btn-primary" id="btnSaveLLM" type="button">保存并启用</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- AI 求职顾问 · 对话面板 -->
+<button class="chat-fab" id="chatFab" type="button" aria-label="打开 AI 求职顾问">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H8l-4 3v-6.5A8 8 0 0 1 12 4h1a8 8 0 0 1 8 8Z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg>
+  <span class="fab-text">AI 顾问</span><i class="fab-badge">AI</i>
+</button>
+
+<section class="chat-panel hidden" id="chatPanel" aria-label="AI 求职顾问对话">
+  <header class="chat-head">
+    <div class="ch-avatar">AI</div>
+    <div class="ch-title"><b>AI 求职顾问</b><span id="chatEngine">本地规则 · 可离线使用</span></div>
+    <button class="ch-icon" id="chatClear" type="button" title="清空对话">↺</button>
+    <button class="ch-icon" id="chatClose" type="button" title="收起">×</button>
+  </header>
+  <div class="chat-log" id="chatLog"></div>
+  <div class="chat-quick" id="chatQuick">
+    <button type="button" data-q="上海大专可投的网络岗有哪些？">网络岗有哪些</button>
+    <button type="button" data-q="我这份简历最大的问题是什么？">简历硬伤</button>
+    <button type="button" data-q="上海应届生薪资行情怎么样？">薪资行情</button>
+    <button type="button" data-q="面试会问什么，怎么答？">面试预测</button>
+  </div>
+  <div class="chat-input">
+    <textarea id="chatInput" rows="1" placeholder="问岗位、薪资或简历问题…"></textarea>
+    <button id="chatSend" type="button">发送</button>
+  </div>
+  <p class="chat-tip">回答基于你的表单与上海校招基准，不编造经历；薪资与概率为估算，投递前请核实。</p>
+</section>
+
+
+<script src="/static/vendor/echarts.min.js"></script>
+<script src="/static/vendor/leaflet.js"></script>
+<script src="/static/js/app.js?v=2.6.0"></script>
+</body>
+</html>
+
