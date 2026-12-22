@@ -911,7 +911,7 @@ function renderNetZone() {
     [...(j.tags || []), ...(j.reqs || [])].join(" "))).length;
   const only = $("jobIndustry").value === "网络工程";
   box.innerHTML = `
-    <div class="nz-art"><img src="/static/img/ind_network.jpg" alt="网络工程岗位示意插画"></div>
+    <div class="nz-art"><img src="/static/img/ind_network.jpg" alt="网络工程设备与线缆实拍"></div>
     <div class="nz-main">
       <span class="nz-badge">计算机网络方向 · 大专 / 本科</span>
       <h3>上海网络岗 ${jobs.length} 个，薪资 ${lo}–${hi}k</h3>
@@ -982,7 +982,7 @@ function jobCard(j) {
   const extra = j.extra ? `<em>${esc(j.extra)}</em>` : "";
   return `<article class="job-card" data-id="${j.id}">
     <div class="job-thumb">
-      <img src="${IND_IMG[j.industry] || "/static/img/ind_software.jpg"}" alt="${esc(j.industry)}岗位示意" loading="lazy">
+      <img src="${IND_IMG[j.industry] || "/static/img/ind_software.jpg"}" alt="${esc(j.industry)}行业实景" loading="lazy">
       <span class="jt-edu">${esc(j.edu)}</span>
     </div>
     <div class="job-top">
